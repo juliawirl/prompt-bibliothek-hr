@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt-Bibliothek · HR-KI-Use-Case-Priorisierung</title>
+<style>
+  :root {
+    --bg-page: #f5f4f0;
+    --bg-card: #ffffff;
+    --bg-secondary: #f5f4f0;
+    --bg-code: #1c1c1a;
+    --tx-primary: #1a1a18;
+    --tx-secondary: #5f5e5a;
+    --tx-tertiary: #888780;
+    --tx-code: #e8e6e0;
+    --tx-accent: #534AB7;
+    --bd: rgba(0,0,0,0.12);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-page: #141412;
+      --bg-card: #1c1c1a;
+      --bg-secondary: #252523;
+      --bg-code: #0d0d0c;
+      --tx-primary: #f0efe9;
+      --tx-secondary: #b4b2a9;
+      --tx-tertiary: #888780;
+      --tx-code: #d4d2ca;
+      --tx-accent: #AFA9EC;
+      --bd: rgba(255,255,255,0.10);
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg-page);
+    color: var(--tx-primary);
+    line-height: 1.7;
+    padding: 2.5rem 1rem 4rem;
+  }
+  .container { max-width: 780px; margin: 0 auto; }
+
+  /* Cover */
+  .cover {
+    text-align: center;
+    padding: 3rem 2rem 2.5rem;
+    background: var(--bg-card);
+    border: 0.5px solid var(--bd);
+    border-radius: var(--radius-lg);
+    margin-bottom: 2rem;
+  }
+  .cover-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--tx-accent);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .cover-title {
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.4px;
+    color: var(--tx-primary);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .cover-sub {
+    font-size: 15px;
+    color: var(--tx-secondary);
+    max-width: 520px;
+    margin: 0 auto 2rem;
+  }
+  .cover-meta {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .meta-item { font-size: 12px; color: var(--tx-tertiary); }
+  .meta-item strong { color: var(--tx-secondary); font-weight: 500; }
+
+  /* Intro box */
+  .intro {
+    background: var(--bg-card);
+    border: 0.5px solid var(--bd);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .intro h2 { font-size: 16px; font-weight: 500; color: var(--tx-primary); margin-bottom: 10px; }
+  .intro p { font-size: 14px; color: var(--tx-secondary); line-height: 1.7; margin-bottom: 8px; }
+  .intro p:last-child { margin-bottom: 0; }
+
+  /* Section heading */
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--tx-tertiary);
+    font-weight: 500;
+    margin: 2.5rem 0 1rem;
+    padding-left: 4px;
+  }
+
+  /* Prompt card */
+  .prompt-card {
+    background: var(--bg-card);
+    border: 0.5px solid var(--bd);
+    border-radius: var(--radius-lg);
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 0.5px solid var(--bd);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .step-badge {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--bg-secondary);
+    border: 0.5px solid var(--bd);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500;
+    color: var(--tx-accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .card-meta { flex: 1; }
+  .card-title { font-size: 15px; font-weight: 500; color: var(--tx-primary); margin-bottom: 3px; }
+  .card-desc { font-size: 13px; color: var(--tx-secondary); }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--bg-secondary);
+    color: var(--tx-tertiary);
+    border: 0.5px solid var(--bd);
+    margin-left: 8px;
+    white-space: nowrap;
+  }
+  .tag.strategy { color: #534AB7; border-color: #534AB766; background: #EEEDFE88; }
+  .tag.framing  { color: #185FA5; border-color: #378ADD66; background: #E6F1FB88; }
+  .tag.structure{ color: #0F6E56; border-color: #1D9E7566; background: #E1F5EE88; }
+  .tag.criteria { color: #854F0B; border-color: #EF9F2766; background: #FAEEDA88; }
+  .tag.output   { color: #3B6D11; border-color: #63992266; background: #EAF3DE88; }
+  .tag.iteration{ color: #993556; border-color: #D4537E66; background: #FBEAF088; }
+  @media (prefers-color-scheme: dark) {
+    .tag.strategy { color: #AFA9EC; border-color: #534AB755; background: #26215C44; }
+    .tag.framing  { color: #85B7EB; border-color: #378ADD44; background: #042C5344; }
+    .tag.structure{ color: #5DCAA5; border-color: #1D9E7544; background: #04342C44; }
+    .tag.criteria { color: #FAC775; border-color: #EF9F2744; background: #41240244; }
+    .tag.output   { color: #97C459; border-color: #63992244; background: #17340444; }
+    .tag.iteration{ color: #ED93B1; border-color: #D4537E44; background: #4B152844; }
+  }
+  .card-body { padding: 1rem 1.25rem; }
+
+  /* Prompt text */
+  .prompt-block {
+    background: var(--bg-code);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .prompt-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #888780;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .prompt-text {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--tx-code);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Annotations */
+  .annotation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .anno {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    border: 0.5px solid var(--bd);
+  }
+  .anno-label { font-size: 11px; color: var(--tx-tertiary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .anno-val { font-size: 13px; color: var(--tx-secondary); line-height: 1.5; }
+
+  /* Principle blocks */
+  .principles {
+    background: var(--bg-card);
+    border: 0.5px solid var(--bd);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .principles h3 { font-size: 15px; font-weight: 500; color: var(--tx-primary); margin-bottom: 1rem; }
+  .principle-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    align-items: flex-start;
+  }
+  .principle-item:last-child { margin-bottom: 0; }
+  .principle-num {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--tx-accent);
+    min-width: 20px;
+    margin-top: 2px;
+  }
+  .principle-text { font-size: 14px; color: var(--tx-secondary); line-height: 1.6; }
+  .principle-text strong { color: var(--tx-primary); font-weight: 500; }
+
+  /* Divider */
+  hr { border: none; border-top: 0.5px solid var(--bd); margin: 2rem 0; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--tx-tertiary);
+    padding-top: 2rem;
+    border-top: 0.5px solid var(--bd);
+    margin-top: 3rem;
+  }
+  .footer strong { color: var(--tx-secondary); font-weight: 500; }
+
+  @media (max-width: 560px) {
+    .annotation-grid { grid-template-columns: 1fr; }
+    .cover-title { font-size: 22px; }
+    body { padding: 1.5rem .75rem 3rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Cover -->
+  <div class="cover">
+    <p class="cover-eyebrow">Prompt-Bibliothek · Portfolio-Dokumentation</p>
+    <h1 class="cover-title">HR-KI-Use-Case-Priorisierung<br>Prozess & Prompts</h1>
+    <p class="cover-sub">Wie dieses Portfolio-Projekt entstanden ist — alle Prompts, Designentscheidungen und Prompt-Engineering-Prinzipien vollständig transparent dokumentiert.</p>
+    <div class="cover-meta">
+      <div class="meta-item"><strong>Kontext</strong><br>Berufseinstieg als KI-Consultant HR</div>
+      <div class="meta-item"><strong>Tool</strong><br>Claude (Anthropic)</div>
+      <div class="meta-item"><strong>Ergebnis</strong><br>Interaktives Dashboard + Docs</div>
+      <div class="meta-item"><strong>Prompts</strong><br>5 Haupt-Prompts</div>
+    </div>
+  </div>
+
+  <!-- Intro -->
+  <div class="intro">
+    <h2>Warum diese Dokumentation?</h2>
+    <p>Im KI-Consulting ist nicht nur das Ergebnis entscheidend — sondern die Fähigkeit, den Prozess reproduzierbar und verständlich zu machen. Diese Prompt-Bibliothek zeigt, wie das Dashboard entstanden ist: welche Formulierungen welche Ergebnisse ausgelöst haben, welche Prompt-Engineering-Techniken genutzt wurden und wo iteriert werden musste.</p>
+    <p>Die Dokumentation ist selbst ein Kompetenznachweis: Wer den eigenen KI-Prozess transparent macht, demonstriert methodisches Denken und die Fähigkeit, KI als strukturiertes Werkzeug — nicht als Black Box — einzusetzen.</p>
+  </div>
+
+  <!-- Phase 1: Strategieentwicklung -->
+  <p class="section-label">Phase 1 — Strategieentwicklung & Framing</p>
+
+  <div class="prompt-card">
+    <div class="card-header">
+      <div class="step-badge">1</div>
+      <div class="card-meta">
+        <p class="card-title">Projektidee und Vorgehen klären <span class="tag strategy">Strategie</span></p>
+        <p class="card-desc">Der Einstiegsprompt definiert Ziel, Inhalt und gewünschten Output — ohne das Format vorab zu erzwingen.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="prompt-block">
+        <p class="prompt-label">Prompt</p>
+        <p class="prompt-text">Ich möchte ein weiteres Portfolio-Projekt für meinen Berufseinstieg als KI-Consultant in Human Resources umsetzen. Ergebnis soll sein: "HR-KI-Use-Case-Priorisierung" mit Nutzen, Aufwand, Risiko, Akzeptanz, Datenlage und Entscheidungsnähe. Welches Vorgehen schlägst du vor, und welches Format bietet sich für das Ergebnis an?</p>
+      </div>
+      <div class="annotation-grid">
+        <div class="anno">
+          <p class="anno-label">Technik</p>
+          <p class="anno-val">Ziel-offen formulieren — kein Format vorgeben, sondern eine Empfehlung anfordern. Das aktiviert strategisches Denken beim Modell.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Warum es funktioniert</p>
+          <p class="anno-val">Die sechs Kriterien sind explizit benannt. Das gibt dem Modell klare Leitplanken, ohne den Lösungsweg einzuengen.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Kontext-Signal</p>
+          <p class="anno-val">"Portfolio-Projekt" + "Berufseinstieg" signalisiert: Ergebnis muss vorzeigbar und erklärbar sein — nicht nur funktional.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Ergebnis</p>
+          <p class="anno-val">4-Schritt-Plan (Use-Case-Sammlung → Kriteriendefinition → Scoring → Visualisierung) + Formatempfehlung interaktives Dashboard.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 2: Format-Entscheidung -->
+  <p class="section-label">Phase 2 — Format-Entscheidung</p>
+
+  <div class="prompt-card">
+    <div class="card-header">
+      <div class="step-badge">2</div>
+      <div class="card-meta">
+        <p class="card-title">Format klären — Artifact oder Dokument? <span class="tag framing">Framing</span></p>
+        <p class="card-desc">Eine kurze Rückfrage zur technischen Umsetzung — absichtlich offen, um eine vollständige Erklärung zu erhalten.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="prompt-block">
+        <p class="prompt-label">Prompt</p>
+        <p class="prompt-text">Ist das Ergebnis dann ein Artifakt?</p>
+      </div>
+      <div class="annotation-grid">
+        <div class="anno">
+          <p class="anno-label">Technik</p>
+          <p class="anno-val">Minimaler Prompt als gezieltes Nachfassen. Kein weiterer Kontext nötig — das Modell hat den Thread und antwortet präzise.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Ziel</p>
+          <p class="anno-val">Verstehen, was ein "Artifact" in Claude konkret bedeutet, bevor der Auftrag erteilt wird. Informierte Entscheidung statt blindem Start.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Ergebnis</p>
+          <p class="anno-val">Erklärung: React-Artifact rendert interaktiv im Chat; enthält Tabelle, Bubble-Chart, Ranking und Filter — alles in einem.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Lesson Learned</p>
+          <p class="anno-val">Kurze Klärungsfragen vor dem Hauptprompt sparen Iterationsschleifen. Besser 30 Sekunden fragen als 5 Minuten nacharbeiten.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 3: Hauptauftrag -->
+  <p class="section-label">Phase 3 — Hauptauftrag (Dashboard-Erstellung)</p>
+
+  <div class="prompt-card">
+    <div class="card-header">
+      <div class="step-badge">3</div>
+      <div class="card-meta">
+        <p class="card-title">Dashboard beauftragen <span class="tag output">Output</span></p>
+        <p class="card-desc">Der kürzeste und gleichzeitig wirkungsvollste Prompt — weil alle Vorarbeit bereits geleistet wurde.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="prompt-block">
+        <p class="prompt-label">Prompt</p>
+        <p class="prompt-text">Alles klar. Ja, leg los!</p>
+      </div>
+      <div class="annotation-grid">
+        <div class="anno">
+          <p class="anno-label">Technik</p>
+          <p class="anno-val">Bestätigungs-Trigger nach vollständiger Kontextetablierung. Das Modell hat alle Informationen — kein Zusatz nötig.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Warum das funktioniert</p>
+          <p class="anno-val">Gute Prompts sind oft kurz — nicht weil sie minimal sind, sondern weil der Kontext im Gesprächsverlauf aufgebaut wurde.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Prinzip dahinter</p>
+          <p class="anno-val">Prompt-Engineering ist kumulativ. Jeder vorangegangene Prompt ist Teil des Kontexts. Der finale Auftrag muss nur noch auslösen.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Ergebnis</p>
+          <p class="anno-val">Vollständiges interaktives Dashboard mit 12 HR-Use-Cases, 3 Ansichten, Echtzeit-Scoring und Bereichsfilter.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 4: Exportauftrag -->
+  <p class="section-label">Phase 4 — Erweiterung & Export</p>
+
+  <div class="prompt-card">
+    <div class="card-header">
+      <div class="step-badge">4</div>
+      <div class="card-meta">
+        <p class="card-title">HTML-Export + Prompt-Bibliothek beauftragen <span class="tag iteration">Iteration</span></p>
+        <p class="card-desc">Zwei Deliverables in einem Prompt — die Verbindung von Ergebnis und Prozessdokumentation als bewusste Portfolio-Strategie.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="prompt-block">
+        <p class="prompt-label">Prompt</p>
+        <p class="prompt-text">Ja, bitte die HTML-Datei erstellen. Außerdem möchte ich eine dazugehörige Prompt-Bibliothek als Anhang, die den Prozess transparent abbildet.</p>
+      </div>
+      <div class="annotation-grid">
+        <div class="anno">
+          <p class="anno-label">Technik</p>
+          <p class="anno-val">Zwei Deliverables in einem Prompt mit "Außerdem" verknüpft. Klar priorisiert: Erst das Tool, dann die Doku.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Strategische Entscheidung</p>
+          <p class="anno-val">"Den Prozess transparent abbilden" ist eine inhaltliche Vorgabe, kein Format. Das gibt dem Modell Spielraum für die beste Darstellungsform.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Portfolio-Logik</p>
+          <p class="anno-val">Das Dashboard zeigt das Was. Die Prompt-Bibliothek zeigt das Wie. Zusammen beweisen sie Methodik — nicht nur Ergebnisorientierung.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Ergebnis</p>
+          <p class="anno-val">Zwei separate Dateien: vollständiges Standalone-HTML-Dashboard + diese Prompt-Bibliothek als strukturierter Anhang.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt-Engineering-Prinzipien -->
+  <p class="section-label">Prompt-Engineering-Prinzipien in diesem Projekt</p>
+
+  <div class="principles">
+    <h3>Was in diesem Workflow gut funktioniert hat</h3>
+    <div class="principle-item">
+      <div class="principle-num">01</div>
+      <div class="principle-text"><strong>Kontext vor Auftrag.</strong> Die sechs Bewertungsdimensionen wurden im ersten Prompt vollständig benannt. Das verhinderte Rückfragen und ermöglichte sofort präzise Ergebnisse ohne Nachsteuerung.</div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">02</div>
+      <div class="principle-text"><strong>Zieloffen, nicht lösungsoffen.</strong> Das Ziel ("HR-Use-Case-Priorisierung für Portfolio") war klar — das Vorgehen und Format wurde als Empfehlung angefragt. Das Modell konnte das beste Mittel selbst wählen.</div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">03</div>
+      <div class="principle-text"><strong>Klärungsfragen als eigener Schritt.</strong> Die Frage "Ist das Ergebnis dann ein Artifact?" hätte im Hauptprompt enden können — stattdessen wurde sie bewusst vorangestellt. Informierte Entscheidung schlägt schneller Start.</div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">04</div>
+      <div class="principle-text"><strong>Kumulative Kontextführung.</strong> Jeder Prompt baut auf dem vorherigen auf. Der Auslöseprompt ("Alles klar. Ja, leg los!") funktioniert nur, weil drei Prompts davor den Kontext vollständig aufgebaut haben.</div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">05</div>
+      <div class="principle-text"><strong>Deliverable-Bundling mit Priorität.</strong> Zwei Outputs in einem Prompt ("HTML + Prompt-Bibliothek") mit klarer Reihenfolge. Verbindungswort "Außerdem" signalisiert: Erstes ist Hauptauftrag, Zweites ist Erweiterung.</div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">06</div>
+      <div class="principle-text"><strong>Prozess-Transparenz als Portfolio-Strategie.</strong> Die Prompt-Bibliothek ist kein nettes Extra — sie ist ein eigenständiger Kompetenznachweis. Wer KI-Prozesse dokumentieren und erklären kann, beweist Consulting-Kompetenz über das Ergebnis hinaus.</div>
+    </div>
+  </div>
+
+  <!-- Scoring-Formel -->
+  <p class="section-label">Methodische Grundlage · Scoring-Formel</p>
+
+  <div class="prompt-card">
+    <div class="card-header">
+      <div class="step-badge" style="font-size:15px;">∑</div>
+      <div class="card-meta">
+        <p class="card-title">Gewichteter Use-Case-Score <span class="tag criteria">Kriterien</span></p>
+        <p class="card-desc">Transparente Formel, die im Dashboard live berechnet wird und editierbar bleibt.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="prompt-block" style="font-family:var(--font-mono);">
+        <p class="prompt-label">Formel</p>
+        <p class="prompt-text">Score =
+  Nutzen           × 0,25   (strategischer HR-Mehrwert)
++ (6 − Aufwand)   × 0,20   (invertiert: niedrig = gut)
++ (6 − Risiko)    × 0,20   (invertiert: niedrig = gut)
++ Akzeptanz       × 0,15   (Bereitschaft HR + Belegschaft)
++ Datenlage       × 0,10   (Verfügbarkeit & Qualität)
++ Entsch.-Nähe    × 0,10   (strategische Relevanz)
+─────────────────────────
+Max. Score: 5,00
+
+Schwellenwerte:
+  ≥ 3,80 → Hohe Priorität   (Quick Win oder strategisch)
+  ≥ 3,20 → Mittlere Priorität
+  &lt; 3,20 → Niedrige Priorität</p>
+      </div>
+      <div class="annotation-grid">
+        <div class="anno">
+          <p class="anno-label">Nutzen & Aufwand (je 20–25 %)</p>
+          <p class="anno-val">Kern jeder Priorisierungsmatrix: Was bringt's, was kostet's? Höchste Gewichtung, weil diese Dimensionen strategisch am direktesten wirken.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Risiko (20 %)</p>
+          <p class="anno-val">Rechtliches, ethisches und Reputationsrisiko — besonders im HR-Kontext kritisch (AGG, DSGVO, KI-Verordnung).</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Akzeptanz (15 %)</p>
+          <p class="anno-val">Change-Management-Dimension: Kein KI-Projekt gelingt ohne Mitarbeiter- und HR-Bereitschaft.</p>
+        </div>
+        <div class="anno">
+          <p class="anno-label">Datenlage & Entsch.-Nähe (je 10 %)</p>
+          <p class="anno-val">Daten als Voraussetzung, strategische Nähe als Relevanz-Multiplikator — wichtig, aber nachgelagert zu Impact und Machbarkeit.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Use-Case-Übersicht -->
+  <p class="section-label">Use-Case-Übersicht · 12 bewertete Anwendungsfälle</p>
+
+  <div class="prompt-card">
+    <div class="card-header">
+      <div class="step-badge" style="font-size:13px;">12</div>
+      <div class="card-meta">
+        <p class="card-title">Auswahl & Begründung der Use Cases <span class="tag structure">Struktur</span></p>
+        <p class="card-desc">Abdeckung aller HR-Kernfelder — von operativen Quick Wins bis zu strategischen KI-Investitionen.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="anno"><p class="anno-label" style="color:#378ADD;">Recruiting</p><p class="anno-val">Automatisierte Stellenausschreibungen · CV-Screening via NLP · Kandidaten-Matching via KI</p></div>
+        <div class="anno"><p class="anno-label" style="color:#1D9E75;">Personalentwicklung</p><p class="anno-val">Lernpfad-Matching (L&D)</p></div>
+        <div class="anno"><p class="anno-label" style="color:#7F77DD;">HR Operations</p><p class="anno-val">HR Self-Service Chatbot</p></div>
+        <div class="anno"><p class="anno-label" style="color:#5DCAA5;">Onboarding</p><p class="anno-val">Onboarding-Chatbot</p></div>
+        <div class="anno"><p class="anno-label" style="color:#534AB7;">Strategie</p><p class="anno-val">Workforce Planning & Forecasting</p></div>
+        <div class="anno"><p class="anno-label" style="color:#EF9F27;">Retention</p><p class="anno-val">Fluktuationsfrühwarnsystem</p></div>
+        <div class="anno"><p class="anno-label" style="color:#D4537E;">HR Analytics</p><p class="anno-val">Sentiment-Analyse Umfragen</p></div>
+        <div class="anno"><p class="anno-label" style="color:#639922;">DEI</p><p class="anno-val">Diversity-Monitoring & Bias-Check</p></div>
+        <div class="anno"><p class="anno-label" style="color:#D85A30;">Compensation</p><p class="anno-val">Gehaltsband-Empfehlung via KI</p></div>
+        <div class="anno"><p class="anno-label" style="color:#E24B4A;">Talent Management</p><p class="anno-val">Performance-Prediction</p></div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Weiterführende Prompts -->
+  <p class="section-label">Vorschläge · Weiterführende Prompts</p>
+
+  <div class="principles" style="padding-top:1.25rem;">
+    <h3>Prompts für mögliche nächste Schritte</h3>
+    <div class="principle-item">
+      <div class="principle-num">→</div>
+      <div class="principle-text"><strong>"Ergänze die Bewertungstabelle um eine 7. Dimension: 'Regulatorisches Risiko (EU KI-Verordnung)' mit einem Gewicht von 10 %, und passe die restlichen Gewichte proportional an."</strong></div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">→</div>
+      <div class="principle-text"><strong>"Erstelle eine Präsentation (5 Folien) auf Basis des Dashboards: Executive Summary, Methodik, Top-3 Use Cases, Risiko-Übersicht, Empfehlung."</strong></div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">→</div>
+      <div class="principle-text"><strong>"Ergänze zu jedem der Top-3 Use Cases eine kurze Business-Case-Skizze mit typischen Implementierungskosten, erwarteten KPIs und einem realistischen Zeitplan."</strong></div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">→</div>
+      <div class="principle-text"><strong>"Übersetze das Dashboard und die Prompt-Bibliothek ins Englische für internationale Bewerbungen."</strong></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>Erstellt mit <strong>Claude (Anthropic)</strong> · Portfolio-Projekt KI-Consultant Human Resources</p>
+    <p style="margin-top:6px;">Alle Scores sind Ausgangswerte — im Dashboard live editierbar und auf eigene Kontexte anpassbar.</p>
+  </div>
+
+</div>
+</body>
+</html>
